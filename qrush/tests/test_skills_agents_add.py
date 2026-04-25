@@ -29,16 +29,13 @@ def _seed(root: Path) -> None:
         encoding="utf-8",
     )
     (agents / "ticket-reviewer.md").write_text(
-        "---\nname: ticket-reviewer\ndescription: Reviews Jira tickets\n---\n"
-        "# Ticket\n\nFlow.\n",
+        "---\nname: ticket-reviewer\ndescription: Reviews Jira tickets\n---\n# Ticket\n\nFlow.\n",
         encoding="utf-8",
     )
 
 
 @pytest.fixture
-def env(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> tuple[Path, Path, Path]:
+def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path, Path]:
     """Returns (content_root, project_cwd, host_home).
 
     monkeypatches ``QRUSH_CONTENT_ROOT``, ``QRUSH_HOST_HOME``, and the

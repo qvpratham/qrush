@@ -29,18 +29,15 @@ def _seed_content(root: Path) -> None:
         encoding="utf-8",
     )
     (skills / "pr-description.md").write_text(
-        "---\nname: pr-description\ndescription: PR description structure\n---\n"
-        "# PR\n\nDetails.\n",
+        "---\nname: pr-description\ndescription: PR description structure\n---\n# PR\n\nDetails.\n",
         encoding="utf-8",
     )
     (agents / "ticket-reviewer.md").write_text(
-        "---\nname: ticket-reviewer\ndescription: Reviews Jira tickets\n---\n"
-        "# Ticket\n\nFlow.\n",
+        "---\nname: ticket-reviewer\ndescription: Reviews Jira tickets\n---\n# Ticket\n\nFlow.\n",
         encoding="utf-8",
     )
     (agents / "standup.md").write_text(
-        "---\nname: standup\ndescription: Daily standup summary\n---\n"
-        "# Standup\n\nFlow.\n",
+        "---\nname: standup\ndescription: Daily standup summary\n---\n# Standup\n\nFlow.\n",
         encoding="utf-8",
     )
 

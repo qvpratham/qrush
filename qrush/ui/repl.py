@@ -122,9 +122,7 @@ def _handle_not_implemented(command: str) -> HandlerFn:
 
     def handler(_args: list[str]) -> CommandResult:
         console = _console()
-        console.print(
-            f"[yellow]/{command}[/] not implemented yet — wired in a later task."
-        )
+        console.print(f"[yellow]/{command}[/] not implemented yet — wired in a later task.")
         return CommandResult()
 
     return handler
