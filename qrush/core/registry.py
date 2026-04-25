@@ -61,7 +61,9 @@ def load_registry(root: Path | None = None) -> Registry:
 
     servers_raw = raw.get("servers") or {}
     if not isinstance(servers_raw, dict):
-        raise RegistryError(f"{path}: 'servers' must be a mapping, got {type(servers_raw).__name__}")
+        raise RegistryError(
+            f"{path}: 'servers' must be a mapping, got {type(servers_raw).__name__}"
+        )
 
     servers: list[McpServer] = []
     for name, spec in servers_raw.items():
