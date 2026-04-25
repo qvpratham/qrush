@@ -64,7 +64,10 @@ select = [
     "PTH",  # use pathlib
 ]
 ignore = [
-    "E501",  # handled by formatter
+    "E501",   # handled by formatter
+    "RUF001", # ambiguous unicode in strings — qrush deliberately renders box-drawing glyphs (╲ ╱ Λ ›)
+    "RUF002", # ditto in docstrings
+    "RUF003", # ditto in comments
 ]
 
 [tool.ruff.lint.per-file-ignores]
