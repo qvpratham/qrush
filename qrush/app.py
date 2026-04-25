@@ -10,6 +10,7 @@ from rich.console import Console
 from qrush import __version__
 from qrush.commands import agents as agents_cmd
 from qrush.commands import mcp as mcp_cmd
+from qrush.commands import setup as setup_cmd
 from qrush.commands import skills as skills_cmd
 from qrush.ui.repl import run_repl
 from qrush.ui.splash import SplashState, gather_runtime_state, render_splash
@@ -24,6 +25,7 @@ app = typer.Typer(
 app.add_typer(skills_cmd.app, name="skills")
 app.add_typer(agents_cmd.app, name="agents")
 app.add_typer(mcp_cmd.app, name="mcp")
+app.add_typer(setup_cmd.app, name="setup")
 
 
 def _version_callback(value: bool) -> None:
