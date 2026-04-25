@@ -5,6 +5,7 @@ from __future__ import annotations
 from io import StringIO
 from pathlib import Path
 
+import pytest
 from rich.console import Console
 
 from qrush.ui.splash import SplashState, gather_runtime_state, render_splash
@@ -60,3 +61,26 @@ def test_zero_active_mcp_uses_faint_registered_label() -> None:
     out = _render(state, width=100)
     assert "registered" in out
     assert "active" not in out
+
+
+def test_gather_runtime_state_reads_live_loader_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Adding a markdown file under content/skills/ must lift the count
+    without code changes — sprint doc Task 6 'done when' criterion."""
+    skills_dir = tmp_path / "skills"
+    agents_dir = tmp_path / "agents"
+    skills_dir.mkdir()
+    agents_dir.mkdir()
+    for slug in ("alpha", "beta", "gamma"):
+        (skills_dir / f"{slug}.md").write_text(
+            f"---\nname: {slug}\ndescription: x\n---\n", encoding="utf-8"
+        )
+    (agents_dir / "delta.md").write_text(
+        "---\nname: delta\ndescription: x\n---\n", encoding="utf-8"
+    )
+
+    monkeypatch.setenv("QRUSH_CONTENT_ROOT", str(tmp_path))
+    state = gather_runtime_state()
+    assert state.skills_count == 3
+    assert state.agents_count == 1

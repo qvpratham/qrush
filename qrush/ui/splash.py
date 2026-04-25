@@ -48,6 +48,8 @@ from rich.table import Table
 from rich.text import Text
 
 from qrush import __version__
+from qrush.core.content import load_agents, load_skills
+from qrush.core.registry import load_registry
 from qrush.ui.glyphs import va_mark, wordmark
 from qrush.ui.theme import (
     ACCENT,
@@ -256,15 +258,22 @@ def render_splash(state: SplashState, width: int | None = None) -> RenderableTyp
 
 
 def gather_runtime_state() -> SplashState:
-    """Read the values rendered in the splash. Hardcoded counts in Task 4 —
-    Task 6 wires this to the loaders so adding a markdown file under
-    ``content/skills/`` updates the count without code changes."""
+    """Read live counts from the loaders for the splash header.
+
+    ``mcp_active`` stays at 0 in Sprint 1 — install tracking lands in
+    Sprint 2 alongside the lockfile. Until then, the registry only tells
+    us how many servers are *available*.
+    """
+    skills_count = len(load_skills())
+    agents_count = len(load_agents())
+    registry = load_registry()
+    mcp_total = len(registry.servers)
     return SplashState(
-        skills_count=5,
-        agents_count=3,
-        mcp_total=2,
-        mcp_active=2,
-        mcp_active_names=("atlassian", "playwright"),
+        skills_count=skills_count,
+        agents_count=agents_count,
+        mcp_total=mcp_total,
+        mcp_active=0,
+        mcp_active_names=(),
         cwd=Path.cwd(),
     )
 
