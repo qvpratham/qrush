@@ -1,0 +1,96 @@
+[project]
+name = "qrush"
+version = "0.1.0"
+description = "Qvantel runtime CLI — distributes skills, agents, and MCP servers to Claude Code and GitHub Copilot."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Pratham Mishra", email = "pratham.mishra@qvantel.com" }]
+license = { text = "Proprietary" }
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+]
+
+dependencies = [
+    "typer>=0.12,<1.0",
+    "prompt_toolkit>=3.0.47,<4.0",
+    "rich>=13.7,<15.0",
+    "pyyaml>=6.0.1,<7.0",
+    "python-frontmatter>=1.1,<2.0",
+    "pyfiglet>=1.0.2,<2.0",
+]
+
+[project.scripts]
+qrush = "qrush.app:main"
+
+[project.urls]
+Homepage = "https://github.com/qvpratham/qrush"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0,<9.0",
+    "ruff>=0.6,<1.0",
+    "pyright>=1.1.380,<2.0",
+    "pre-commit>=3.8,<5.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["qrush"]
+
+# ─────────────────────────────────────────────────────────────────
+# ruff
+# ─────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["design-assets-cli", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "SIM",  # flake8-simplify
+    "RUF",  # ruff-specific
+    "T20",  # no print()
+    "PTH",  # use pathlib
+]
+ignore = [
+    "E501",  # handled by formatter
+]
+
+[tool.ruff.lint.per-file-ignores]
+"qrush/tests/*" = ["T20"]  # tests may print
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ─────────────────────────────────────────────────────────────────
+# pyright
+# ─────────────────────────────────────────────────────────────────
+[tool.pyright]
+include = ["qrush"]
+exclude = ["**/__pycache__", ".venv", "design-assets-cli"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+
+# ─────────────────────────────────────────────────────────────────
+# pytest
+# ─────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["qrush/tests"]
+python_files = ["test_*.py"]
+addopts = "-q"
