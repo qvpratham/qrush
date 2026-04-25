@@ -1,2 +1,20 @@
-# MCP server registry — populated in Task 14.
-servers: {}
+# MCP server registry — Sprint 1 ships these three open-source servers.
+# ${workspace} is substituted at install time by qrush serve.
+servers:
+  filesystem:
+    description: Read/write files in a sandboxed workspace directory
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "${workspace}"]
+    homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem
+
+  git:
+    description: Git operations (log, diff, blame) on the current repo
+    command: uvx
+    args: ["mcp-server-git", "--repository", "${workspace}"]
+    homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/git
+
+  fetch:
+    description: Fetch web content as markdown
+    command: uvx
+    args: ["mcp-server-fetch"]
+    homepage: https://github.com/modelcontextprotocol/servers/tree/main/src/fetch
