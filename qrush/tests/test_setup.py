@@ -19,6 +19,14 @@ def test_write_setup_creates_rc_file_when_absent(tmp_path: Path) -> None:
     assert "# <<< qrush <<<" in body
     assert "qrush()" in body
     assert "ghcr.io/qvpratham/qrush:latest" in body
+    # Git Bash on Windows mangles the container target without this — see
+    # _shell_block docstring. Must be present in every posix wrapper we emit.
+    assert "MSYS_NO_PATHCONV=1" in body
+    # Single home mount + matching env var: the global-claude MCP config
+    # lives at ~/.claude.json (sibling of ~/.claude), unreachable from
+    # narrowly-scoped mounts. See setup.py module docstring.
+    assert '-v "$HOME":/host-home' in body
+    assert "QRUSH_HOST_HOME=/host-home" in body
 
 
 def test_write_setup_appends_to_existing_rc_without_clobbering(tmp_path: Path) -> None:

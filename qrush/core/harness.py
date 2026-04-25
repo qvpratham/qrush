@@ -5,11 +5,11 @@ path. Callers must go through :func:`resolve_path`; nothing else in the
 codebase should be hand-building these paths.
 
 Inside the Docker container, ``Path.home()`` resolves to ``/root``, but
-the developer's *real* home is mounted at ``/host-claude`` (for
-``~/.claude/...`` writes) and ``/host-qvantel`` (for
-``~/.qvantel/...`` writes). When the wrapper shell function passes
-``QRUSH_HOST_HOME`` we honour it as the root of global-scope writes; the
-fallback is ``Path.home()`` (correct for local development).
+the developer's *real* home is bind-mounted at ``/host-home``. The
+wrapper shell function passes ``QRUSH_HOST_HOME=/host-home`` so
+global-scope writes (``~/.claude/...``, ``~/.qvantel/...``,
+``~/.claude.json``) land on the host filesystem. Tests use the same
+env var to redirect global writes into a tmp dir.
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ VALID_KINDS: tuple[Kind, ...] = ("skill", "agent", "mcp")
 def _global_home() -> Path:
     """Where ``~`` resolves for global-scope writes.
 
-    See module docstring: inside the container, ``Path.home()`` is
-    ``/root`` but the developer's real ``~/.claude`` lives at
-    ``/host-claude``. The wrapper script passes ``QRUSH_HOST_HOME`` so we
-    write to the right place in that case.
+    Reads ``QRUSH_HOST_HOME`` first — set to ``/host-home`` by the
+    wrapper inside the container, or to a tmp dir by tests. Falls back
+    to :py:meth:`Path.home` for local-dev usage where the user is
+    running ``uv run qrush`` directly.
     """
     override = os.environ.get("QRUSH_HOST_HOME")
     if override:

@@ -1,10 +1,16 @@
 """``qrush setup`` — write the shell wrapper function into the user's rc file.
 
 The wrapper bind-mounts the project cwd at ``/workspace`` and the
-developer's host home dirs at ``/host-claude`` / ``/host-qvantel``, then
-passes ``QRUSH_HOST_HOME`` and ``QRUSH_HOST_PWD`` so global-scope writes
-and ``${workspace}`` substitution land on the host filesystem rather than
-inside the container.
+developer's host home at ``/host-home``, then passes ``QRUSH_HOST_HOME``
+(so global-scope writes land in the right place) and ``QRUSH_HOST_PWD``
+(so ``${workspace}`` substitution gets the host path, not the
+container's ``/workspace``).
+
+The home is mounted whole rather than scoped to ``~/.claude`` and
+``~/.qvantel`` because the global Claude MCP config lives at
+``~/.claude.json`` (a *sibling* of ``~/.claude/``, not a child) and
+can't be reached from a ``~/.claude``-scoped mount. Container code is
+trusted; the trade-off is acceptable.
 
 The block is delimited by ``# >>> qrush >>>`` / ``# <<< qrush <<<`` so
 re-running ``qrush setup`` is idempotent (it replaces the existing block
@@ -35,15 +41,22 @@ _DEFAULT_IMAGE = "ghcr.io/qvpratham/qrush:latest"
 
 
 def _shell_block(image: str) -> str:
-    """The bash/zsh function the user invokes as ``qrush ...``."""
+    """The bash/zsh function the user invokes as ``qrush ...``.
+
+    ``MSYS_NO_PATHCONV=1`` is required for Git Bash on Windows: without
+    it, the MSYS path-conversion shim translates the container target
+    ``/workspace`` into a Windows path before docker sees it, and the
+    bind mount silently falls back to an anonymous volume. The variable
+    is ignored on macOS, Linux, and WSL, so a single wrapper covers
+    every platform.
+    """
     return f"""\
 {_BLOCK_START}
 qrush() {{
-  docker run -it --rm \\
+  MSYS_NO_PATHCONV=1 docker run -it --rm \\
     -v "$(pwd)":/workspace \\
-    -v "$HOME/.claude":/host-claude \\
-    -v "$HOME/.qvantel":/host-qvantel \\
-    -e QRUSH_HOST_HOME="$HOME" \\
+    -v "$HOME":/host-home \\
+    -e QRUSH_HOST_HOME=/host-home \\
     -e QRUSH_HOST_PWD="$(pwd)" \\
     {image} "$@"
 }}
@@ -58,9 +71,8 @@ def _fish_block(image: str) -> str:
 function qrush
     docker run -it --rm \\
         -v (pwd):/workspace \\
-        -v $HOME/.claude:/host-claude \\
-        -v $HOME/.qvantel:/host-qvantel \\
-        -e QRUSH_HOST_HOME=$HOME \\
+        -v $HOME:/host-home \\
+        -e QRUSH_HOST_HOME=/host-home \\
         -e QRUSH_HOST_PWD=(pwd) \\
         {image} $argv
 end
