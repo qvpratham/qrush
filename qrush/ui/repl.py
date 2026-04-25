@@ -71,6 +71,11 @@ def get_handler(command: str) -> HandlerFn | None:
     return _HANDLERS.get(command)
 
 
+def shared_console() -> Console:
+    """Public alias for the lazy Rich console with our theme registered."""
+    return _console()
+
+
 # ─── built-in handlers ──────────────────────────────────────────────
 
 
